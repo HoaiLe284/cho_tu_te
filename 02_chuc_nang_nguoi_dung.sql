@@ -12,24 +12,11 @@ BEGIN
     SELECT 'Đăng ký thành công' AS ThongBao;
 END //
 
-DROP PROCEDURE IF EXISTS DangBanSanPham //
-
-CREATE PROCEDURE DangBanSanPham(
-    IN p_seller_id INT, 
-    IN p_name VARCHAR(200), 
-    IN p_price DECIMAL(10,2), 
-    IN p_quantity INT, 
-    IN p_story TEXT, 
-    IN p_donation_percent INT
-)
+CREATE PROCEDURE DangBanSanPham(IN p_seller_id INT, IN p_name VARCHAR(200), IN p_price DECIMAL(10,2), IN p_quantity INT, IN p_story TEXT, IN p_donation_percent INT, IN p_video_url VARCHAR(255))
 BEGIN
-    IF p_story IS NULL OR TRIM(p_story) = '' THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Bắt buộc phải nhập câu chuyện sản phẩm!';
-    ELSE
-        INSERT INTO products (seller_id, name, price, quantity, story, donation_percent, status) 
-        VALUES (p_seller_id, p_name, p_price, p_quantity, p_story, p_donation_percent, 'pending');
-        SELECT 'Đăng bán thành công, chờ duyệt' AS ThongBao;
-    END IF;
+    INSERT INTO products (seller_id, name, price, quantity, story, donation_percent, video_url, status) 
+    VALUES (p_seller_id, p_name, p_price, p_quantity, p_story, p_donation_percent, p_video_url, 'pending');
+    SELECT LAST_INSERT_ID() AS MaSanPhamMoi, 'Đăng bán thành công, chờ duyệt' AS ThongBao;
 END //
 
 CREATE PROCEDURE ThemVaoGioHang(IN p_user_id INT, IN p_product_id INT, IN p_color_id INT, IN p_quantity INT)
